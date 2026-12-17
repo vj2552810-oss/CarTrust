@@ -18,8 +18,8 @@ export async function GET(_request: Request, context: { params: any }) {
   const isAdmin = user.role === "admin";
   if (!isAdmin && user.role === "inspector") {
     const assignmentRows = await db.select({ id: inspectionAssignments.id })
-      .from(inspectionAssignments)
-      .where(and(
+ .from(inspectionAssignments)
+ .where(and(
         eq(inspectionAssignments.bookingId, report.bookingId),
         eq(inspectionAssignments.inspectorId, user.id),
         ne(inspectionAssignments.status, "released"),
@@ -27,7 +27,7 @@ export async function GET(_request: Request, context: { params: any }) {
     if (assignmentRows.length === 0) return new Response("Forbidden", { status: 403 });
   } else if (!isAdmin) {
     const bookingRows = await db.select({ id: bookings.id }).from(bookings)
-      .where(and(eq(bookings.id, report.bookingId), eq(bookings.userId, user.id))).limit(1);
+ .where(and(eq(bookings.id, report.bookingId), eq(bookings.userId, user.id))).limit(1);
     if (bookingRows.length === 0) return new Response("Forbidden", { status: 403 });
     if (report.status !== "approved") return new Response("This report is not approved yet.", { status: 403 });
   }
