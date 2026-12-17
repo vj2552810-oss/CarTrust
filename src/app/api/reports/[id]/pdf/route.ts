@@ -57,18 +57,18 @@ export async function GET(_request: Request, { params }: { params: Promise{ id: 
   const pdf = await generateReportPdf(bundle);
 
   await logAudit({
-    userId: user.id,
-    action: "download_report",
-    details: {
-      reportId: id,
-      bookingId: report.bookingId,
-    },
+    actorUserId: user.id,
+    action: "report.pdf_downloaded",
+    entityType: "report",
+    entityId: id,
+    metadata: { bookingId: report.bookingId },
   });
 
-  return new Response(pdf, {
+  return new Response(new Uint8Array(pdf), {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="report-${id}.pdf"`,
+      "Content-Disposition": `inline; filename="CarTrust-${bundle.booking.reference}-report.pdf"`,
+      "Cache-Control": "private, no-store",
     },
   });
 }
